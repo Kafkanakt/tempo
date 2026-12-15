@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Tempo",
+    "slug": "tempo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.pb.tempo",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Tempo uses GPS to measure your distance and pace while you run.",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "Tempo keeps tracking your run when the phone is locked in your pocket.",
+        "NSBluetoothAlwaysUsageDescription": "Tempo connects to your heart rate monitor over Bluetooth.",
+        "UIBackgroundModes": ["location", "audio", "bluetooth-central"]
+      }
+    },
+    "android": {
+      "package": "com.pb.tempo"
+    },
+    "plugins": [
+      ["react-native-ble-plx", { "isBackgroundEnabled": true, "modes": ["central"], "bluetoothAlwaysPermission": "Tempo connects to your heart rate monitor over Bluetooth." }],
+      ["expo-audio", { "enableBackgroundPlayback": true }],
+      ["expo-location", { "isIosBackgroundLocationEnabled": true, "locationWhenInUsePermission": "Tempo uses GPS to measure your distance and pace while you run." }],
+      "expo-build-properties"
+    ]
+  }
+}
