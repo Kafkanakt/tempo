@@ -1,0 +1,54 @@
+name: Build iPhone app
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install JavaScript packages
+        run: npm ci
+
+      - name: Generate the iOS project
+        run: npx expo prebuild --platform ios --clean --no-install
+        env:
+          CI: 1
+
+      - name: Install iOS libraries
+        working-directory: ios
+        run: pod install
+
+      - name: Build (unsigned; Sideloadly signs it with your Apple ID)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -workspace ios/Tempo.xcworkspace \
+            -scheme Tempo \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -n 300
+
+      - name: Package Tempo.ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/Tempo.app Payload/
+          zip -qry Tempo.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tempo-ipa
+          path: Tempo.ipa
